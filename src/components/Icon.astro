@@ -1,6 +1,23 @@
 ---
-// Lucide outline set, inlined as a sprite in Layout.astro so there is no icon dependency.
-interface Props { name: string; size?: number; class?: string }
-const { name, size = 20, class: className } = Astro.props;
+import Sun from '@phosphor-icons/core/regular/sun-horizon.svg';
+import Moon from '@phosphor-icons/core/regular/moon-stars.svg';
+import Layers from '@phosphor-icons/core/regular/stack-simple.svg';
+import User from '@phosphor-icons/core/regular/users-three.svg';
+import Sparkles from '@phosphor-icons/core/regular/circuitry.svg';
+import Mail from '@phosphor-icons/core/regular/envelope-simple.svg';
+import Resume from '@phosphor-icons/core/regular/download-simple.svg';
+import Letter from '@phosphor-icons/core/regular/file-text.svg';
+import Arrow from '@phosphor-icons/core/regular/arrow-up-right.svg';
+import Chevron from '@phosphor-icons/core/regular/caret-down.svg';
+import Github from '@phosphor-icons/core/regular/github-logo.svg';
+import Linkedin from '@phosphor-icons/core/regular/linkedin-logo.svg';
+import Award from '@phosphor-icons/core/regular/certificate.svg';
+import Bolt from '@phosphor-icons/core/regular/lightning.svg';
+import Cache from '@phosphor-icons/core/regular/database.svg';
+import Memory from '@phosphor-icons/core/regular/cpu.svg';
+const icons = { sun: Sun, moon: Moon, layers: Layers, user: User, sparkles: Sparkles, mail: Mail, resume: Resume, letter: Letter, arrow: Arrow, chevron: Chevron, github: Github, linkedin: Linkedin, award: Award, bolt: Bolt, cache: Cache, memory: Memory };
+interface Props { name: keyof typeof icons; size?: number; class?: string }
+const { name, size = 18, class: className } = Astro.props;
+const Glyph = icons[name];
 ---
-<svg class:list={['icon', className]} width={size} height={size} aria-hidden="true" focusable="false"><use href={`#i-${name}`} /></svg>
+<Glyph class:list={['icon', className]} width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false" />

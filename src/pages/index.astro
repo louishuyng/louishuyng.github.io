@@ -1,13 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
-import { Image } from 'astro:assets';
-import shotRegask from '../assets/projects/regask-site.png';
-import shotPerx from '../assets/projects/perxtech-site.png';
-import shotSakani from '../assets/projects/sakani-site.png';
-import shotKomi from '../assets/projects/komi-site.png';
-import shotUob from '../assets/projects/uob-site.png';
-import shotPine from '../assets/projects/productpine-site.png';
+import workbench from '../assets/spacebar.webp';
 import '../styles/global.css';
 
 const experiences = [
@@ -108,51 +102,45 @@ const projects = [
     name: 'Regask Platform',
     company: 'Regask',
     href: 'https://regask.com',
-    summary: 'AI regulatory intelligence platform. Scope included cloud architecture, Kubernetes/Knative services, observability, Okta SSO, scoped MCP access, and durable AI workflows with Temporal.',
-    tags: ['Go', 'Kubernetes', 'Temporal', 'MCP', 'Azure'],
+    summary: 'I built the foundations for regulatory research tools, from sign-in to workflows that survive a restart.',
+    sprite: 'notebook',
   },
   {
     name: 'PerxTech Platform',
     company: 'PerxTech',
     href: 'https://perxtech.com',
-    summary: 'Loyalty and customer engagement platform. Scope included Ruby service optimization, API gateway architecture, PostgreSQL performance, and ETL pipelines.',
-    tags: ['Ruby', 'Traefik', 'Kafka', 'AWS', 'ETL'],
+    summary: 'I helped the loyalty platform turn a five-hour banking import into a fifteen-minute job per GB.',
+    sprite: 'ticket',
   },
   {
     name: 'Sakani Platform',
     company: 'Oivan',
     href: 'https://oivan.com/our-work/nhci-sakani-platform/',
-    summary: 'National housing platform by NHC. Scope included full-stack engineering, frontend delivery, backend integration, and performance improvements.',
-    tags: ['Angular', 'Go', 'Ruby', 'gRPC'],
+    summary: 'I tuned slow housing-platform queries, cutting request latency from three seconds to half a second.',
+    sprite: 'house',
   },
   {
     name: 'Komi',
     company: 'Nucleus Studio',
     href: 'https://komi.io/',
-    summary: 'Creator commerce and mobile-first product experience. Scope included React Native and NestJS features with Firebase, GCP, and AWS integrations.',
-    tags: ['React Native', 'NestJS', 'Firebase', 'GCP'],
+    summary: 'I worked on the mobile experience for creators, including livestreams and video calls.',
+    sprite: 'camera',
   },
   {
     name: 'UOB Bank Platform',
     company: 'Aleph Labs',
     href: 'https://www.uobgroup.com/',
-    summary: 'Banking platform engineering. Scope included secure authentication APIs, reusable frontend components, and shared SDK microservices for multiple teams.',
-    tags: ['Node.js', 'React', 'Auth APIs', 'Microservices'],
+    summary: 'I built sign-in APIs and shared components that other banking teams could reuse.',
+    sprite: 'keys',
   },
   {
     name: 'ProductPine',
     company: 'ProductPine',
     href: 'https://productpine.com/en-NL',
-    summary: 'E-commerce platform. Scope included Shopify integration, automatic data reconciliation, idempotent two-way sync, core domain services, and pipeline monitoring.',
-    tags: ['Shopify', 'Webhooks', 'Data Pipelines', 'E-commerce'],
+    summary: 'I kept Shopify and the storefront in sync, even when the same order update arrived twice.',
+    sprite: 'parcel',
   },
 ];
-
-const shots: Record<string, ImageMetadata> = { 'Regask Platform': shotRegask, 'PerxTech Platform': shotPerx, 'Sakani Platform': shotSakani, 'Komi': shotKomi, 'UOB Bank Platform': shotUob, 'ProductPine': shotPine };
-
-const logos: Record<string, string> = { Regask: '/companies/regask.svg', PerxTech: '/companies/perxtech.png', Oivan: '/companies/oivan.png', 'Nucleus Studio': '/companies/komi.svg', ProductPine: '/companies/productpine.svg', 'Aleph Labs': '/companies/aleph.png' };
-const stackChips = ['Go', 'TypeScript', 'Ruby', 'Kubernetes', 'Knative', 'Temporal', 'Kafka', 'Redis', 'Azure', 'AWS', 'GCP', 'Terraform', 'Crossplane', 'Grafana', 'Okta', 'gRPC', 'Traefik', 'Backstage'];
-const yearOf = (company: string) => (experiences.find((j) => j.company === company)?.period.match(/\d{4}/) ?? [''])[0];
 
 const links = [
   { icon: 'mail', label: 'Email', href: 'mailto:huynguyennbk@gmail.com' },
@@ -160,175 +148,72 @@ const links = [
   { icon: 'github', label: 'GitHub', href: 'https://github.com/louishuyng' },
   { icon: 'award', label: 'Claude Code in Action', href: 'https://verify.skilljar.com/c/jfnifed5mprf' },
   { icon: 'award', label: 'Certificates', href: 'https://www.credly.com/users/nguyen-louis/badges#credly' },
-];
+] as const;
 ---
 
-<Layout title="Louis Huy Nguyen — Solution Architect">
-  <a class="skip-link" href="#main">Skip to content</a>
 
+<Layout title="Louis Huy Nguyen — Go Backend Engineer & Solution Architect">
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="mast">
-    <div class="banner">
-      <div class="container banner-in">
-        <span>Open to opportunities</span>
-        <span><time data-clock>--:--</time> ICT, Ho Chi Minh City</span>
-      </div>
-    </div>
-    <nav class="bar" aria-label="Sections">
-      <div class="container bar-in">
-        <a class="wordmark" href="#top">Louis Huy Nguyen</a>
-        <div class="bar-links">
-          <a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#expertise">Stack</a><a href="#contact">Contact</a>
-        </div>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" aria-pressed="false" hidden><Icon name="sun" size={20} class="icon-sun" /><Icon name="moon" size={20} class="icon-moon" /></button>
-        <a class="btn bar-cta" href="mailto:huynguyennbk@gmail.com">Email</a>
-      </div>
+    <nav class="container" aria-label="Main navigation">
+      <a class="identity" href="#main" aria-label="Louis Huy Nguyen, home"><img src="/github-avatar.webp" width="36" height="36" alt="" /><span>Louis Nguyen</span></a>
+      <div class="nav-links"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
+      <button id="theme-toggle" aria-label="Toggle dark theme" aria-pressed="false" hidden><Icon name="sun" class="icon-sun" /><Icon name="moon" class="icon-moon" /></button>
     </nav>
   </header>
-
-  <main id="main">
-    <section id="top" class="hero">
-      <div class="container">
-        <h1>Louis Huy Nguyen</h1>
-        <div class="hero-row">
-          <p class="lead">I’m a Solution Architect at <a href="https://regask.com" target="_blank" rel="noopener">Regask</a>.</p>
-          <p class="actions"><a class="btn btn--ink" href="mailto:huynguyennbk@gmail.com">Email</a><a class="btn" href="/cv.pdf" download="Louis_Nguyen_Software_Engineer.pdf">Résumé</a><a class="btn" href="/cover-letter.pdf" download="Louis_Huy_Nguyen_Cover_Letter.pdf">Cover letter</a></p>
+  <main id="main" class="container">
+    <section class="intro">
+      <div class="profile">
+        <p class="home-town">Ho Chi Minh City, Vietnam</p>
+        <h1>Hi, I’m<br/><em>Louis.</em></h1>
+        <p class="lede">I press a key and wonder how my editor hears it.</p>
+        <p class="intro-note">One innocent keypress. Several layers of software. There goes my afternoon. I love systems programming, and Space starts my shortcuts in Neovim.</p>
+        <p class="intro-links"><a href="#work">See what I’ve shipped</a> or <a href="mailto:huynguyennbk@gmail.com">drop me a line</a>.</p>
+      </div>
+      <details class="desk">
+        <summary>
+          <span class="desk-art">
+            <span class="desk-shadow" aria-hidden="true"></span>
+            <img class="keybase" src={workbench.src} width={workbench.width} height={workbench.height} alt="A tiny coder in a red hoodie shares a spacebar with a rubber duck" />
+            <img class="keycap" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
+          </span>
+          <span class="desk-control"><span class="when-closed">Peek under Space</span><span class="when-open">Put the lid back</span><Icon name="chevron" size={16}/></span>
+        </summary>
+        <div class="drawer">
+          <p>Under my spacebar? <a href="https://github.com/louishuyng/dotfiles">My Neovim dotfiles</a>, a <a href="https://github.com/louishuyng/tmux-sessioner-raycast-ext">shortcut for switching sessions</a>, and one very patient rubber duck.</p>
         </div>
-        <h2 id="all-projects" class="visually-hidden">All projects</h2>
-        <ol class="index">
-          {projects.map((project) => (
-            <li><a class="index-row" href={project.href} target="_blank" rel="noopener"><span class="index-name">{project.name}</span><span class="index-tags">{project.tags.slice(0, 3).join(', ')}</span><span class="index-co">{project.company}</span><span class="index-year num">{yearOf(project.company)}</span></a></li>
-          ))}
-        </ol>
-      </div>
+      </details>
     </section>
-
-    <section id="projects" class="sec">
-      <div class="container head-split">
-        <h2>Projects</h2>
-        <a href="#all-projects">View all</a>
+    <section id="work">
+      <div class="collection-head">
+        <h2 id="collection-title">Things I’ve shipped</h2>
+        <span class="key-hint">On a project, <kbd>j</kbd> moves forward · <kbd>k</kbd> goes back</span>
       </div>
-      <div class="carousel" tabindex="0" aria-label="Project screenshots. Click to see the next one.">
-        {projects.filter((p) => shots[p.name]).map((project, i) => (
-          <figure class="slide">
-            <div class="shot" data-slot={`project-${i + 1}`} data-kind="product" data-alt={`${project.name} website`}>
-              <Image src={shots[project.name]} widths={[720, 1440]} sizes="(min-width: 60rem) 50rem, 84vw" alt={`${project.name} website`} loading={i === 0 ? 'eager' : 'lazy'} draggable="false" />
-            </div>
-            <figcaption class="slide-cap">
-              <h3>{project.name}</h3>
-              <p>{project.summary.split('. ')[0]}.</p>
-              <p class="slide-meta"><span>{project.company}</span><a href={project.href} target="_blank" rel="noopener" aria-label={`Visit ${project.name}`}>Visit</a></p>
-            </figcaption>
-          </figure>
+      <ul class="work-list" aria-labelledby="collection-title">
+        {projects.map(project => (
+          <li><a href={project.href} target="_blank" rel="noopener">
+            <span class={`relic relic-${project.sprite}`} aria-hidden="true"></span>
+            <div><h3>{project.name} <Icon name="arrow" size={16}/></h3><p>{project.summary}</p></div>
+          </a></li>
         ))}
-      </div>
-      <div class="container">
-        <div class="dots" role="tablist" aria-label="Choose project">{projects.filter((p) => shots[p.name]).map((p, i) => <button type="button" role="tab" aria-label={p.name} aria-selected={i === 0 ? "true" : "false"}>{i + 1}</button>)}</div>
-      </div>
+      </ul>
     </section>
-
-    <section class="band-ink">
-      <div class="container">
-        <p class="statement">I help teams move fast on a sound architecture: a foundation strong enough that people build on it instead of around it.</p>
-        <p class="lead">I spend as much time with stakeholders as with code, learning the domain well enough to design the model around it.</p>
-      </div>
+    <section id="experience" class="split">
+      <div class="section-title"><h2>My save points</h2><p>Where I’ve worked, and what I left running.</p></div>
+      <div class="jobs">{experiences.map(job => <details><summary><span><strong>{job.company}</strong><small>{job.role}</small></span><span class="date">{job.period}</span><Icon name="chevron" /></summary><div class="job-body"><p>{job.stack}</p><ul>{job.bullets.map(b => <li>{b}</li>)}</ul></div></details>)}</div>
     </section>
-
-    <section id="experience" class="sec">
-      <div class="container side">
-        <h2>Experience</h2>
-        <ol class="rows">
-          {experiences.map((job) => (
-            <li>
-              <details>
-                <summary><span class="r-co">{job.company}</span><span class="r-role">{job.role}</span><span class="r-year num">{job.period.includes('Present') ? 'Present' : job.period.slice(-4)}</span></summary>
-                <div class="r-body"><p class="r-stack">{job.stack.split(' · ').join(', ')}</p><ul>{job.bullets.map((b) => <li>{b}</li>)}</ul></div>
-              </details>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section class="sec sec-l">
-      <div class="container">
-        <h2>Highlights</h2>
-        <ol class="hl">
-          <li><span class="num">10×</span><p>Write throughput, 10K to 100K requests per second, with Redis write-behind caching at Regask.</p></li>
-          <li><span class="num">30%</span><p>Lower infrastructure cost after moving services to Knative on Kubernetes.</p></li>
-          <li><span class="num">20×</span><p>Faster banking-data ETL at PerxTech, 5 hours down to 15 minutes per GB.</p></li>
-          <li><span class="num">3.5×</span><p>Less memory per service after rewriting Node.js services in Go, 1.5 GB to 400 MB.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="expertise" class="sec">
-      <div class="container">
-        <h2>Now</h2>
-        <ul class="now-list">
-          <li><Icon name="layers" size={24} /><p>Architecting the Regask platform for the AI era: durable agent workflows on Temporal, scoped access to internal systems through MCP, and the cloud foundation they run on.</p></li>
-          <li><Icon name="user" size={24} /><p>Leading the engineering team through that shift: design reviews, technical solution documents, and a shared service catalogue so decisions outlive the people who made them.</p></li>
-          <li><Icon name="sparkles" size={24} /><p>Working AI into how we build, not just what we build: AI-assisted delivery with clear guardrails, measured against real outcomes.</p></li>
-        </ul>
-        <p class="now-sub">Also contributing to Raycast and Neovim.</p>
-        <h2 class="stack-head">Stack</h2>
-        <ul class="stack">{stackChips.map((c) => <li>{c}</li>)}</ul>
-      </div>
-    </section>
-
-    <section id="contact" class="close">
-      <div class="container">
-        <p class="statement">Have a system that needs to hold up?</p>
-        <p class="lead">Reach out by email or <a href="https://www.linkedin.com/in/louishuyng/" target="_blank" rel="noopener">LinkedIn</a>.</p>
-        <a class="mail" href="mailto:huynguyennbk@gmail.com">huynguyennbk@gmail.com</a>
-      </div>
-    </section>
+    <details id="expertise" class="tool-drawer"><summary>Open the tool drawer <Icon name="chevron" /></summary><dl class="toolbox">{skills.map(([, label, items]) => <div><dt>{label}</dt><dd>{items}</dd></div>)}</dl></details>
+    <section id="contact"><div class="availability">Open to opportunities</div><h2>Got a good rabbit hole?</h2><a class="email" href="mailto:huynguyennbk@gmail.com">huynguyennbk@gmail.com <Icon name="arrow"/></a><div class="actions"><a href="/cv.pdf" download="Louis_Huy_Nguyen_CV_Go_Backend.pdf"><Icon name="resume" />Résumé</a><a href="/cover-letter.pdf" download="Louis_Huy_Nguyen_Cover_Letter.pdf"><Icon name="letter" />Cover letter</a></div></section>
   </main>
-
-  <footer class="foot">
-    <div class="container foot-in">
-      <p>Based in Ho Chi Minh City, Vietnam, 10.7769° N, 106.7009° E.</p>
-      <p class="foot-links">{links.map((l) => <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a>)}<a href="https://www.raycast.com/louishuyng" target="_blank" rel="noopener">Raycast</a></p>
-      <p class="copy">© {new Date().getFullYear()} Louis Huy Nguyen <button id="theme-toggle-m" class="text-btn" type="button">Switch theme</button></p>
-    </div>
-  </footer>
-
+  <footer class="container"><span>© {new Date().getFullYear()} Louis Huy Nguyen</span><div>{links.filter(l => l.icon !== 'mail').map(l => <a href={l.href} target="_blank" rel="noopener"><Icon name={l.icon} size={16}/>{l.label}</a>)}<a href="https://www.raycast.com/louishuyng" target="_blank" rel="noopener"><Icon name="bolt" size={16}/>Raycast</a></div></footer>
   <script>
-    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
-    const clocks = document.querySelectorAll('[data-clock]');
-    const tick = () => clocks.forEach((c) => (c.textContent = fmt.format(new Date())));
-    tick(); setInterval(tick, 15000);
-
-    // Footer theme button mirrors the nav one (Layout.astro owns the toggle logic).
-    document.getElementById('theme-toggle-m')?.addEventListener('click', () => document.getElementById('theme-toggle')?.click());
-
-    // Carousel: click a slide (or a number) to advance; it also scrolls natively.
-    const track = document.querySelector<HTMLElement>('.carousel');
-    const dots = [...document.querySelectorAll<HTMLButtonElement>('.dots button')];
-    if (track) {
-      const slides = [...track.children] as HTMLElement[];
-      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      let current = 0;
-      const mark = (i: number) => { current = i; dots.forEach((d, j) => d.setAttribute('aria-selected', String(j === i))); };
-      const go = (i: number) => {
-        mark((i + slides.length) % slides.length);
-        track.scrollTo({ left: slides[current].offsetLeft - slides[0].offsetLeft, behavior });
-      };
-      slides.forEach((sl, i) => sl.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) return; go(i === current ? current + 1 : i); }));
-      dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-      track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); } });
-      // A slide that fills most of the rail is the current one, so the numbers follow a swipe.
-      const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(slides.indexOf(e.target as HTMLElement)); }), { root: track, threshold: 0.9 });
-      slides.forEach((sl) => seen.observe(sl));
-    }
-
-    const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.bar-links a')];
-    const targets = [document.getElementById('top'), ...navLinks.map((a) => document.querySelector<HTMLElement>(a.hash))].filter(Boolean) as HTMLElement[];
-    const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('active', a.hash === `#${e.target.id}`)); }), { rootMargin: '-35% 0px -55%' });
-    targets.forEach((t) => spy.observe(t));
-
-    // The bar retracts under the banner on the way down and returns on the way up.
-    const mast = document.querySelector<HTMLElement>('.mast');
-    let lastY = scrollY;
-    addEventListener('scroll', () => { mast?.classList.toggle('is-away', scrollY > lastY && scrollY > 200); lastY = scrollY; }, { passive: true });
+    const collection = document.querySelector('.work-list');
+    const entries = Array.from(collection?.querySelectorAll('a') ?? []);
+    collection?.addEventListener('keydown', (event) => {
+      if (!(event instanceof KeyboardEvent) || !(event.target instanceof HTMLAnchorElement)) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || !['j', 'k'].includes(event.key)) return;
+      const next = entries.indexOf(event.target) + (event.key === 'j' ? 1 : -1);
+      entries[next]?.focus();
+    });
   </script>
 </Layout>

@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 const script = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8')
   .match(/<script is:inline>([\s\S]*?)<\/script>/)[1];
 
-function browser(saved, dark = false, blocked = false) {
+function browser(saved, blocked = false) {
   const events = {};
   const root = { dataset: {} };
   const toggle = {
@@ -13,9 +13,7 @@ function browser(saved, dark = false, blocked = false) {
     setAttribute(name, value) { this[name] = value; },
     addEventListener(name, callback) { events[name] = callback; },
   };
-  const system = { matches: dark, addEventListener(name, callback) { events[name] = callback; } };
   runInNewContext(script, {
-    window: { matchMedia: () => system },
     document: {
       documentElement: root,
       getElementById: () => toggle,
@@ -26,26 +24,22 @@ function browser(saved, dark = false, blocked = false) {
       setItem(key, value) { if (blocked) throw Error('Storage blocked'); saved = value; },
     },
   });
-  assert.equal(root.dataset.theme, saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light');
+  assert.equal(root.dataset.theme, saved === 'light' ? 'light' : 'dark');
   events.DOMContentLoaded();
   assert.equal(toggle.hidden, false);
-  return { root, toggle, system, events, saved: () => saved };
+  return { root, toggle, events, saved: () => saved };
 }
 
-const auto = browser(null, true);
-auto.system.matches = false;
-auto.events.change();
-assert.equal(auto.root.dataset.theme, 'light');
-auto.events.click();
-assert.equal(auto.root.dataset.theme, 'dark');
-assert.equal(auto.toggle['aria-pressed'], 'true');
-assert.equal(auto.saved(), 'dark');
-auto.events.change();
-assert.equal(auto.root.dataset.theme, 'dark');
-browser(auto.saved());
-browser('invalid', true);
-browser('light', true);
-const blocked = browser(null, false, true);
+const first = browser(null);
+first.events.click();
+assert.equal(first.root.dataset.theme, 'light');
+assert.equal(first.toggle['aria-pressed'], 'false');
+assert.equal(first.saved(), 'light');
+const returning = browser(first.saved());
+returning.events.click();
+assert.equal(returning.saved(), 'dark');
+browser('invalid');
+const blocked = browser(null, true);
 blocked.events.click();
-assert.equal(blocked.root.dataset.theme, 'dark');
-console.log('Theme checks passed: system preference, toggle, persistence, invalid and blocked storage.');
+assert.equal(blocked.root.dataset.theme, 'light');
+console.log('Theme checks passed for default, toggle, persistence and unavailable storage.');
