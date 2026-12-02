@@ -41,9 +41,16 @@ h1 em { font-style: normal; color: var(--signature); }
 .desk-art::before { position: absolute; content: ""; inset: 6% -2% 0; z-index: -1; background-image: radial-gradient(var(--pixel-dot) .9px, transparent 1px); background-size: 10px 10px; mask-image: radial-gradient(ellipse, #0006 15%, transparent 70%); }
 .desk-art img { width: 100%; height: auto; grid-area: 1 / 1; pointer-events: none; }
 .desk-shadow { position: absolute; z-index: -1; left: 11%; right: 9%; bottom: 11%; height: 13%; border-radius: 50%; background: var(--bench-shadow); filter: blur(9px); transform: skewY(-9deg); }
-.keybase { clip-path: polygon(0 63.5%, 100% 29%, 100% 100%, 0 100%); }
-.keycap { clip-path: polygon(0 0,100% 0,100% 29%,0 63.5%); transform: translateY(7%); }
-.desk[open] .keycap { transform: translateY(-2%); }
+/* The closed shell shares the lid silhouette so the two rims register at every width. */
+.key-shell, .keycap { clip-path: polygon(0 0,100% 0,100% 29%,0 63.5%); }
+.key-shell { transform: translate(1%,36%); filter: brightness(.62); }
+.desk[open] .key-shell { opacity: 0; }
+.keybase { clip-path: polygon(0 63.5%, 100% 29%, 100% 100%, 0 100%); opacity: 0; }
+.desk[open] .keybase { opacity: 1; }
+.keycap { transform: translate(1%,32%); }
+.desk[open] .keycap { transform: translate(0,-2%); }
+.desk-shadow { transform: skewY(-9deg) scaleX(.89); }
+.desk[open] .desk-shadow { transform: skewY(-9deg) scaleX(1); }
 .desk-control { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: .5rem 1rem; color: var(--color-focus); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .35em; font-family: "Geist Pixel",var(--font-body); }
 .desk:not([open]) .when-open, .desk[open] .when-closed { display: none; }
 .desk[open] .desk-control .icon, .tool-drawer[open] summary .icon { transform: rotate(180deg); }
@@ -71,7 +78,19 @@ main > section + section, #contact { border-top: 1px solid var(--color-rule); pa
 .work-list h3 { font-weight: 580; line-height: 1.25; }
 .work-list h3 svg { display: inline-block; vertical-align: middle; color: var(--color-focus); }
 .work-list p { margin-top: .35rem; max-width: 38ch; color: var(--color-muted); font-size: .94rem; }
-.relic { display: block; width: 100%; aspect-ratio: 1; background-image: url('../assets/project-objects.webp'); background-size: 300% 200%; background-repeat: no-repeat; image-rendering: pixelated; }
+.relic { display: grid; width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
+.relic::before, .relic::after {
+  content: ""; grid-area: 1 / 1;
+  background-position: inherit; background-size: 300% 200%; background-repeat: no-repeat;
+}
+.relic::before { background-image: url('../assets/project-objects.webp'); opacity: 1; }
+.relic::after { background-image: url('../assets/project-objects-active.webp'); opacity: 0; }
+.work-list a:focus-visible .relic::before { opacity: 0; }
+.work-list a:focus-visible .relic::after { opacity: 1; }
+@media (hover: hover) {
+  .work-list a:hover .relic::before { opacity: 0; }
+  .work-list a:hover .relic::after { opacity: 1; }
+}
 .relic-notebook { background-position: 0 0; }
 .relic-ticket { background-position: 50% 0; }
 .relic-house { background-position: 100% 0; }
@@ -106,13 +125,22 @@ footer { justify-content: space-between; gap: 1rem; border-top: 1px solid var(--
 footer div { gap: .25rem 1rem; flex-wrap: wrap; }
 footer a { gap: .35rem; }
 @media (prefers-reduced-motion: no-preference) {
+  .relic::before, .relic::after { transition: opacity 160ms ease-in-out; }
   .profile { animation: arrive .45s ease-out; }
-  .keycap { transition: transform .38s cubic-bezier(.22,.85,.24,1.14); }
-  .jobs .icon, .desk-control .icon, .tool-drawer .icon, .relic { transition: transform .18s ease-out; }
+  .desk { --lid-duration: 760ms; --lid-easing: cubic-bezier(.42,0,.18,1); }
+  .keycap { transition: transform var(--lid-duration) var(--lid-easing); }
+  .keybase, .key-shell { transition: opacity 180ms ease-in 420ms; }
+  .desk[open] .keybase, .desk[open] .key-shell { transition: opacity 180ms ease-out 100ms; }
+  .desk-shadow { transition: transform var(--lid-duration) var(--lid-easing); }
+  .desk-control .icon { transition: transform 200ms ease; }
+  @supports (interpolate-size: allow-keywords) {
+    .desk::details-content { interpolate-size: allow-keywords; block-size: 0; overflow: clip; transition: block-size 320ms ease, content-visibility 320ms allow-discrete; }
+    .desk[open]::details-content { block-size: auto; }
+  }
+  .jobs .icon, .desk-control .icon, .tool-drawer .icon { transition: transform .18s ease-out; }
   .desk[open] .drawer { animation: arrive .2s ease-out; }
   @media (hover: hover) {
-    .desk:not([open]) summary:hover .keycap { transform: translateY(4%); }
-    .work-list a:is(:hover,:focus-visible) .relic { transform: translateY(-3px) rotate(-3deg); }
+    .desk:not([open]) summary:active .keycap { transform: translate(1%,32.5%); }
   }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }

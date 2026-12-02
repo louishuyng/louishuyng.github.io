@@ -165,19 +165,20 @@ const links = [
     <section class="intro">
       <div class="profile">
         <p class="home-town">Ho Chi Minh City, Vietnam</p>
-        <h1>Hi, I’m<br/><em>Louis.</em></h1>
+        <h1 tabindex="-1">Hi, I’m<br/><em>Louis.</em></h1>
         <p class="lede">I press a key and wonder how my editor hears it.</p>
         <p class="intro-note">One innocent keypress. Several layers of software. There goes my afternoon. I love systems programming, and Space starts my shortcuts in Neovim.</p>
         <p class="intro-links"><a href="#work">See what I’ve shipped</a> or <a href="mailto:huynguyennbk@gmail.com">drop me a line</a>.</p>
       </div>
       <details class="desk">
         <summary>
-          <span class="desk-art">
+          <span class="desk-art" aria-hidden="true">
             <span class="desk-shadow" aria-hidden="true"></span>
-            <img class="keybase" src={workbench.src} width={workbench.width} height={workbench.height} alt="A tiny coder in a red hoodie shares a spacebar with a rubber duck" />
+            <img class="key-shell" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
+            <img class="keybase" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
             <img class="keycap" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
           </span>
-          <span class="desk-control"><span class="when-closed">Peek under Space</span><span class="when-open">Put the lid back</span><Icon name="chevron" size={16}/></span>
+          <span class="desk-control"><span class="when-closed">Press Space to peek</span><span class="when-open">Put the lid back</span><Icon name="chevron" size={16}/></span>
         </summary>
         <div class="drawer">
           <p>Under my spacebar? <a href="https://github.com/louishuyng/dotfiles">My Neovim dotfiles</a>, a <a href="https://github.com/louishuyng/tmux-sessioner-raycast-ext">shortcut for switching sessions</a>, and one very patient rubber duck.</p>
@@ -200,13 +201,45 @@ const links = [
     </section>
     <section id="experience" class="split">
       <div class="section-title"><h2>My save points</h2><p>Where I’ve worked, and what I left running.</p></div>
-      <div class="jobs">{experiences.map(job => <details><summary><span><strong>{job.company}</strong><small>{job.role}</small></span><span class="date">{job.period}</span><Icon name="chevron" /></summary><div class="job-body"><p>{job.stack}</p><ul>{job.bullets.map(b => <li>{b}</li>)}</ul></div></details>)}</div>
+      <div class="jobs">{experiences.map((job, index) => <details open={index === 0}><summary><span><strong>{job.company}</strong><small>{job.role}</small></span><span class="date">{job.period}</span><Icon name="chevron" /></summary><div class="job-body"><p>{job.stack}</p><ul>{job.bullets.map(b => <li>{b}</li>)}</ul></div></details>)}</div>
     </section>
     <details id="expertise" class="tool-drawer"><summary>Open the tool drawer <Icon name="chevron" /></summary><dl class="toolbox">{skills.map(([, label, items]) => <div><dt>{label}</dt><dd>{items}</dd></div>)}</dl></details>
     <section id="contact"><div class="availability">Open to opportunities</div><h2>Got a good rabbit hole?</h2><a class="email" href="mailto:huynguyennbk@gmail.com">huynguyennbk@gmail.com <Icon name="arrow"/></a><div class="actions"><a href="/cv.pdf" download="Louis_Huy_Nguyen_CV_Go_Backend.pdf"><Icon name="resume" />Résumé</a><a href="/cover-letter.pdf" download="Louis_Huy_Nguyen_Cover_Letter.pdf"><Icon name="letter" />Cover letter</a></div></section>
   </main>
   <footer class="container"><span>© {new Date().getFullYear()} Louis Huy Nguyen</span><div>{links.filter(l => l.icon !== 'mail').map(l => <a href={l.href} target="_blank" rel="noopener"><Icon name={l.icon} size={16}/>{l.label}</a>)}<a href="https://www.raycast.com/louishuyng" target="_blank" rel="noopener"><Icon name="bolt" size={16}/>Raycast</a></div></footer>
   <script>
+    const desk = document.querySelector<HTMLDetailsElement>('.desk');
+    let returningToTop = false;
+    document.addEventListener('keyup', (event) => {
+      if (event.key === ' ') returningToTop = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === ' ' && event.repeat && returningToTop) {
+        event.preventDefault();
+        return;
+      }
+      returningToTop = false;
+      if (!desk || event.key !== ' ' || event.defaultPrevented || event.isComposing ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      const atBottom = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      if (target instanceof HTMLElement && (target.isContentEditable ||
+          target.closest('input, textarea, select, button, a, [role="button"], [role="textbox"]'))) return;
+      if (target instanceof Element && target.closest('summary') && !(atBottom && desk.contains(target))) return;
+
+      const bounds = desk.getBoundingClientRect();
+      if (!atBottom && (bounds.bottom <= 64 || bounds.top >= innerHeight) && scrollY > 1) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (atBottom) {
+        returningToTop = true;
+        document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      } else {
+        desk.open = !desk.open;
+      }
+    });
+
     const collection = document.querySelector('.work-list');
     const entries = Array.from(collection?.querySelectorAll('a') ?? []);
     collection?.addEventListener('keydown', (event) => {
