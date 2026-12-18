@@ -8,15 +8,16 @@ const { title } = Astro.props;
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Meet Louis Huy Nguyen, an engineer in Ho Chi Minh City with a soft spot for things that get stuck." />
+  <meta name="description" content="Louis Huy Nguyen, Go backend and platform engineer." />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content="A note from Louis in Ho Chi Minh City, a look at his work, and a way to say hello." />
+  <meta property="og:description" content="Engineering notes on workflows, data pipelines and the software I build." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://louishuyng.github.io/" />
   <meta property="og:image" content={new URL("/github-avatar.webp", Astro.site).href} />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta id="theme-color" name="theme-color" content="#0a0a0a" />
+  <link rel="icon" href="/favicon.svg?v=halftone" type="image/svg+xml" />
+  <meta id="theme-color" name="theme-color" content="#0d0d0d" />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-mono.woff2" crossorigin />
   <title>{title}</title>
   <style is:global>html, body { overflow-x: clip; }</style>
   <script is:inline>
@@ -26,7 +27,7 @@ const { title } = Astro.props;
     function applyTheme() {
       const dark = theme !== 'light';
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.getElementById('theme-color')?.setAttribute('content', dark ? '#0a0a0a' : '#fafafa');
+      document.getElementById('theme-color')?.setAttribute('content', dark ? '#0d0d0d' : '#fafafa');
       document.getElementById('theme-toggle')?.setAttribute('aria-pressed', String(dark));
     }
     applyTheme();
