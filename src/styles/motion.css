@@ -1,0 +1,125 @@
+#motion {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 44px;
+  color: var(--muted);
+}
+#motion:hover { color: var(--accent); }
+:root:not(.playing) #motion path:first-child,
+:root.playing #motion path:last-child { display: none; }
+
+.ink {
+  position: absolute;
+  inset: -65% -50%;
+  mask-image: radial-gradient(ellipse, black 28%, transparent 70%);
+  pointer-events: none;
+  opacity: .38;
+  filter: grayscale(1);
+}
+.ink::before, .ink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/ink.webp') center / 100% 100%;
+  animation: swirl 19s linear infinite;
+}
+.ink::after {
+  inset: 7% -24%;
+  opacity: .52;
+  animation: swirl 27s linear infinite reverse;
+}
+[data-theme="light"] .ink { opacity: .6; }
+@keyframes swirl {
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.28); }
+  to { transform: rotate(360deg) scale(1); }
+}
+.print img { animation: breathe 4.8s ease-in-out infinite; }
+@keyframes breathe {
+  50% { transform: rotate(-3deg) translateY(-4px); }
+}
+.sleep {
+  position: absolute;
+  left: 78%;
+  top: 12%;
+  color: var(--accent);
+  font: 24px "IBM Plex Mono", monospace;
+  opacity: 0;
+  animation: doze 4.8s ease-out infinite;
+  z-index: 1;
+}
+.sleep + .sleep { animation-delay: 1.35s; }
+@keyframes doze {
+  0% { transform: scale(.65); }
+  18%, 48% { opacity: 1; }
+  72%, 100% { transform: translate(32px, -48px) rotate(12deg); opacity: 0; }
+}
+
+ol {
+  --duration: calc(1.25s * var(--steps));
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  list-style: none;
+  margin: 24px 0;
+  background: var(--surface);
+  padding: 18px clamp(8px, 2vw, 20px);
+  font: 12px 'JetBrains Mono', monospace;
+}
+ol li {
+  position: relative;
+  padding: 20px 6px 0 0;
+  line-height: 1.35;
+  --delay: calc(var(--step) * var(--duration) / var(--steps));
+}
+ol li:first-child { color: var(--keyword); }
+ol li:last-child { color: var(--result); }
+ol li::before, ol li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+ol li::before {
+  top: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--muted);
+  animation: checkpoint var(--duration) ease-out var(--delay) infinite;
+}
+ol li:not(:last-child)::after {
+  width: calc(100% - 16px);
+  top: 3px;
+  height: 2px;
+  left: 12px;
+  background: var(--line);
+}
+ol li:not(:last-child) {
+  background: linear-gradient(var(--accent),var(--accent)) 12px 3px / 0 2px no-repeat;
+  animation: transmit var(--duration) linear var(--delay) infinite;
+}
+ol li:not(:last-child)::after { z-index: -1; }
+@keyframes checkpoint {
+  0%, 16% { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  27%, 100% { background: var(--muted); box-shadow: none; }
+}
+@keyframes transmit {
+  0% { background-size: 0 2px; }
+  25%, 46% { background-size: calc(100% - 16px) 2px; }
+  54%, 100% { background-size: 0 2px; }
+}
+:root:not(.playing) :is(.ink, .print, ol) *,
+:root:not(.playing) .ink::before, :root:not(.playing) .ink::after,
+:root:not(.playing) ol li::before { animation-play-state: paused; }
+
+@media (max-width: 760px) {
+  .sleep { font-size: 18px; left: 69%; top: 22%; }
+  .ink { inset: -52% -68%; }
+  #motion { bottom: 22px; right: 2px; }
+}
+@media (max-width: 560px) {
+  #motion { top: 0; bottom: auto; }
+  .sleep { left: 64%; top: 32%; }
+  ol { font-size: 11px; }
+  ol li { overflow-wrap: anywhere; }
+}

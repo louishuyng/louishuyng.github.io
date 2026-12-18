@@ -1,252 +1,167 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Icon from '../components/Icon.astro';
-import workbench from '../assets/spacebar.webp';
-import '../styles/global.css';
+import { experiences, links, projects, skills } from '../data/profile';
+import '../styles/portfolio.css';
+import '../styles/motion.css';
 
-const experiences = [
-  {
-    role: 'Solution Architect',
-    company: 'Regask',
-    period: 'Jul 2025 — Present',
-    stack: 'Go · Kubernetes · Knative · Azure · Temporal · Redis · Crossplane',
-    bullets: [
-      'Redesigned high-traffic services around Knative and event-driven patterns on Kubernetes, increasing throughput by 40% and reducing infrastructure costs by 30%.',
-      'Implemented Redis write-behind caching, scaling per-service write throughput from 10K to 100K requests per second while reducing database load.',
-      'Building the authorization server connecting the application suite to Claude through MCP, with scoped, per-user access to internal services.',
-      'Introduced Temporal durable execution and event orchestration for the AI workflow builder, allowing multi-step agent flows to resume after restarts.',
-      'Instrumented all microservices with Grafana Cloud, establishing performance baselines, SLOs, and anomaly alerts.',
-      'Built a local service-mesh simulator that reduced high-priority issue resolution time by 20%, and rolled out Backstage to unify the service catalogue, development workflow, and releases.',
-      'Led Terraform adoption and consolidated Kafka, database, and supporting infrastructure provisioning under Kubernetes with Crossplane.',
-    ],
-  },
-  {
-    role: 'Senior Software Engineer',
-    company: 'Regask',
-    period: 'Feb 2024 — Jul 2025',
-    stack: 'Go · Node.js · Azure · Okta · SAML · OIDC',
-    bullets: [
-      'Architected a highly available Azure platform with redundancy and failover across every critical component.',
-      'Rewrote memory-bound Node.js services in Go, reducing memory per service from 1.5 GB to 400–500 MB.',
-      'Delivered enterprise SSO with Okta across SAML and OIDC, unifying authentication between services.',
-      'Introduced Technical Solution Documents and structured code reviews for 5–7 engineers, shortening review cycles and reducing production bugs.',
-    ],
-  },
-  {
-    role: 'Senior Software Engineer',
-    company: 'PerxTech',
-    period: 'Jan 2022 — Sep 2023',
-    stack: 'Ruby · Traefik · Kafka · AWS Step Functions · ETL',
-    bullets: [
-      'Architected Ruby services sustaining 10K requests per second at peak without additional infrastructure.',
-      'Built a banking-data ETL pipeline, reducing import time from 5 hours to 15 minutes per GB and lowering cloud transfer spend.',
-      'Built an API gateway with Traefik for centralized routing, load balancing, and access control.',
-      'Led a cross-functional team of five engineers and orchestrated Kafka event workflows with AWS Step Functions.',
-    ],
-  },
-  {
-    role: 'Backend Engineer (Consultant)',
-    company: 'ProductPine',
-    period: 'Jan 2022 — Dec 2022',
-    stack: 'Shopify · E-commerce · Webhooks · Data Pipelines',
-    bullets: [
-      'Designed the backend pipeline integrating Shopify with the e-commerce application and built a reconciliation service to detect and correct data drift.',
-      'Made two-way sync idempotent, deduplicating webhook deliveries so retries and concurrent updates could not create duplicate orders.',
-      'Owned core e-commerce domain services, deployments, and pipeline monitoring to catch sync failures before they reached customers.',
-    ],
-  },
-  {
-    role: 'Full Stack Software Engineer',
-    company: 'Oivan',
-    period: 'Jan 2021 — Jan 2022',
-    stack: 'Angular · Go · Ruby · gRPC',
-    bullets: [
-      'Led a frontend team of 2–3 engineers on a Saudi real estate platform and documented its critical microservice flows.',
-      'Optimized complex queries, reducing request latency from 3 seconds to 500 ms, and introduced gRPC for internal service communication.',
-      'Raised code quality across Angular, Go, and Ruby through structured testing and review.',
-    ],
-  },
-  {
-    role: 'Full Stack Software Engineer',
-    company: 'Nucleus Studio',
-    period: 'Jan 2020 — Jan 2021',
-    stack: 'React Native · NestJS · WebRTC · Firebase · GCP · AWS · Stripe',
-    bullets: [
-      'Built hybrid mobile applications with React Native and NestJS, including livestream and video call features over WebRTC.',
-      'Integrated Firebase, GCP, and AWS services, and implemented Stripe payment processing.',
-    ],
-  },
-  {
-    role: 'Platform Developer',
-    company: 'Aleph Labs',
-    period: 'Jan 2018 — Jan 2020',
-    stack: 'Frontend Components · SDK · Microservices · Authentication APIs',
-    bullets: [
-      'Built reusable frontend components and a microservices SDK adopted across multiple product teams.',
-      'Designed and implemented authentication APIs, strengthening platform security.',
-    ],
-  },
-];
+function rolesAt(company: string) {
+  return experiences
+    .filter(job => job.company === company)
+    .map(job => job.role)
+    .reverse()
+    .join(' → ');
+}
 
-const skills = [
-  ['code', 'Languages', 'Go, Ruby, TypeScript, JavaScript'],
-  ['cloud', 'Cloud & Infrastructure', 'Azure, AWS, GCP, Kubernetes, Knative, Crossplane, Terraform'],
-  ['layers', 'Architecture', 'Microservices, Event-driven Architecture, Temporal, API Design, gRPC, Data Pipelines'],
-  ['server', 'Platform & Operations', 'Kafka, Redis, Traefik, Backstage, DevOps'],
-  ['activity', 'Observability', 'Grafana Cloud, Performance Baselines, SLOs, Anomaly Alerts'],
-  ['shield', 'Security', 'SSO, Okta, SAML, OIDC, Scoped MCP Access'],
-];
-
-const projects = [
-  {
-    name: 'Regask Platform',
-    company: 'Regask',
-    href: 'https://regask.com',
-    summary: 'I built the foundations for regulatory research tools, from sign-in to workflows that survive a restart.',
-    sprite: 'notebook',
-  },
-  {
-    name: 'PerxTech Platform',
-    company: 'PerxTech',
-    href: 'https://perxtech.com',
-    summary: 'I helped the loyalty platform turn a five-hour banking import into a fifteen-minute job per GB.',
-    sprite: 'ticket',
-  },
-  {
-    name: 'Sakani Platform',
-    company: 'Oivan',
-    href: 'https://oivan.com/our-work/nhci-sakani-platform/',
-    summary: 'I tuned slow housing-platform queries, cutting request latency from three seconds to half a second.',
-    sprite: 'house',
-  },
-  {
-    name: 'Komi',
-    company: 'Nucleus Studio',
-    href: 'https://komi.io/',
-    summary: 'I worked on the mobile experience for creators, including livestreams and video calls.',
-    sprite: 'camera',
-  },
-  {
-    name: 'UOB Bank Platform',
-    company: 'Aleph Labs',
-    href: 'https://www.uobgroup.com/',
-    summary: 'I built sign-in APIs and shared components that other banking teams could reuse.',
-    sprite: 'keys',
-  },
-  {
-    name: 'ProductPine',
-    company: 'ProductPine',
-    href: 'https://productpine.com/en-NL',
-    summary: 'I kept Shopify and the storefront in sync, even when the same order update arrived twice.',
-    sprite: 'parcel',
-  },
-];
-
-const links = [
-  { icon: 'mail', label: 'Email', href: 'mailto:huynguyennbk@gmail.com' },
-  { icon: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/louishuyng/' },
-  { icon: 'github', label: 'GitHub', href: 'https://github.com/louishuyng' },
-  { icon: 'award', label: 'Claude Code in Action', href: 'https://verify.skilljar.com/c/jfnifed5mprf' },
-  { icon: 'award', label: 'Certificates', href: 'https://www.credly.com/users/nguyen-louis/badges#credly' },
-] as const;
+const sections = ['Projects', 'Experience', 'Tools'];
 ---
 
-
-<Layout title="Louis Huy Nguyen — Go Backend Engineer & Solution Architect">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="mast">
-    <nav class="container" aria-label="Main navigation">
-      <a class="identity" href="#main" aria-label="Louis Huy Nguyen, home"><img src="/github-avatar.webp" width="36" height="36" alt="" /><span>Louis Nguyen</span></a>
-      <div class="nav-links"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
-      <button id="theme-toggle" aria-label="Toggle dark theme" aria-pressed="false" hidden><Icon name="sun" class="icon-sun" /><Icon name="moon" class="icon-moon" /></button>
+<Layout title="Louis Huy Nguyen | Backend & Platform Engineer">
+  <a class="skip" href="#work">Skip to work</a>
+  <header>
+    <a class="handle" href={links[2].href}><img src="/favicon.svg?v=halftone" alt="" width="24" height="24" />louishuyng</a>
+    <nav aria-label="Contact and documents">
+      <a href={links[0].href}>Email</a>
+      <a href="/cv.pdf">CV ↗</a>
+      <button hidden id="theme-toggle" aria-label="Dark mode">◐</button>
     </nav>
   </header>
-  <main id="main" class="container">
-    <section class="intro">
-      <div class="profile">
-        <p class="home-town">Ho Chi Minh City, Vietnam</p>
-        <h1 tabindex="-1">Hi, I’m<br/><em>Louis.</em></h1>
-        <p class="lede">I press a key and wonder how my editor hears it.</p>
-        <p class="intro-note">One innocent keypress. Several layers of software. There goes my afternoon. I love systems programming, and Space starts my shortcuts in Neovim.</p>
-        <p class="intro-links"><a href="#work">See what I’ve shipped</a> or <a href="mailto:huynguyennbk@gmail.com">drop me a line</a>.</p>
-      </div>
-      <details class="desk">
-        <summary>
-          <span class="desk-art" aria-hidden="true">
-            <span class="desk-shadow" aria-hidden="true"></span>
-            <img class="key-shell" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
-            <img class="keybase" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
-            <img class="keycap" src={workbench.src} width={workbench.width} height={workbench.height} alt="" />
-          </span>
-          <span class="desk-control"><span class="when-closed">Press Space to peek</span><span class="when-open">Put the lid back</span><Icon name="chevron" size={16}/></span>
-        </summary>
-        <div class="drawer">
-          <p>Under my spacebar? <a href="https://github.com/louishuyng/dotfiles">My Neovim dotfiles</a>, a <a href="https://github.com/louishuyng/tmux-sessioner-raycast-ext">shortcut for switching sessions</a>, and one very patient rubber duck.</p>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Louis Huy Nguyen</h1>
+        <p>I write Go and build platforms. My favourite kind of fix is the one that lets everyone sleep through the night.</p>
+        <div class="social">
+          <a href={links[2].href}>GitHub ↗</a>
+          <a href={links[1].href}>LinkedIn ↗</a>
+          <a href="/cover-letter.pdf">Cover letter ↗</a>
         </div>
-      </details>
-    </section>
-    <section id="work">
-      <div class="collection-head">
-        <h2 id="collection-title">Things I’ve shipped</h2>
-        <span class="key-hint">On a project, <kbd>j</kbd> moves forward · <kbd>k</kbd> goes back</span>
       </div>
-      <ul class="work-list" aria-labelledby="collection-title">
-        {projects.map(project => (
-          <li><a href={project.href} target="_blank" rel="noopener">
-            <span class={`relic relic-${project.sprite}`} aria-hidden="true"></span>
-            <div><h3>{project.name} <Icon name="arrow" size={16}/></h3><p>{project.summary}</p></div>
-          </a></li>
+      <div class="print" aria-hidden="true">
+        <div class="ink"></div>
+        <span class="sleep">z</span>
+        <span class="sleep">Z</span>
+        <img src="/offline.png" width="192" height="192" alt="" />
+      </div>
+      <button hidden id="motion" aria-label="Pause motion" title="Pause motion">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+          <path d="M3 1v14l11-7z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="work">
+      <div class="tabs" role="tablist" aria-label="Portfolio" hidden>
+        {sections.map((name, i) => (
+          <button role="tab" id={'tab-' + i} aria-controls={'view-' + i}
+            aria-selected={i === 0} tabindex={i ? -1 : 0}>{name}</button>
         ))}
-      </ul>
-    </section>
-    <section id="experience" class="split">
-      <div class="section-title"><h2>My save points</h2><p>Where I’ve worked, and what I left running.</p></div>
-      <div class="jobs">{experiences.map((job, index) => <details open={index === 0}><summary><span><strong>{job.company}</strong><small>{job.role}</small></span><span class="date">{job.period}</span><Icon name="chevron" /></summary><div class="job-body"><p>{job.stack}</p><ul>{job.bullets.map(b => <li>{b}</li>)}</ul></div></details>)}</div>
-    </section>
-    <details id="expertise" class="tool-drawer"><summary>Open the tool drawer <Icon name="chevron" /></summary><dl class="toolbox">{skills.map(([, label, items]) => <div><dt>{label}</dt><dd>{items}</dd></div>)}</dl></details>
-    <section id="contact"><div class="availability">Open to opportunities</div><h2>Got a good rabbit hole?</h2><a class="email" href="mailto:huynguyennbk@gmail.com">huynguyennbk@gmail.com <Icon name="arrow"/></a><div class="actions"><a href="/cv.pdf" download="Louis_Huy_Nguyen_CV_Go_Backend.pdf"><Icon name="resume" />Résumé</a><a href="/cover-letter.pdf" download="Louis_Huy_Nguyen_Cover_Letter.pdf"><Icon name="letter" />Cover letter</a></div></section>
+      </div>
+      <section id="view-0" aria-label="Projects">
+        <h2>Projects</h2>
+        <div class="reader">
+          <div class="picker" role="tablist" aria-label="Project" aria-orientation="vertical" hidden>
+            {projects.map((project, i) => (
+              <button role="tab" id={'project-' + i} aria-controls={'story-' + i}
+                aria-selected={i === 0} tabindex={i ? -1 : 0}>
+                <span>0{i + 1}</span>{project.name}
+              </button>
+            ))}
+          </div>
+          <div>
+            {projects.map((project, i) => (
+              <article id={'story-' + i} aria-label={project.name}>
+                <a href={project.href}>{project.name} ↗</a>
+                <h3>{project.title}</h3>
+                <p>{project.overview}</p>
+                <dl class="facts">
+                  <div><dt>My role</dt><dd>{rolesAt(project.company)}</dd></div>
+                  {project.company !== project.name && (
+                    <div><dt>Company</dt><dd>{project.company}</dd></div>
+                  )}
+                  {project.team && <div><dt>Team</dt><dd>{project.team}</dd></div>}
+                </dl>
+                <h4>My contribution</h4>
+                <p>{project.contribution}</p>
+                <ol aria-label="Simplified flow" style={`--steps: ${project.trace.length}`}>
+                  {project.trace.map((step, index) => <li style={`--step: ${index}`}>{step}</li>)}
+                </ol>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section id="view-1" aria-label="Experience">
+        <h2>Experience</h2>
+        {experiences.map(job => (
+          <details>
+            <summary>{job.company} <span>{job.role}</span><small>{job.period}</small></summary>
+            <p>{job.stack}</p>
+            <ul>{job.bullets.map(point => <li>{point}</li>)}</ul>
+          </details>
+        ))}
+      </section>
+      <section id="view-2" aria-label="Tools">
+        <h2>Tools</h2>
+        <p>Space is my leader key in Neovim. The rest of my setup lives in <a href="https://github.com/louishuyng/dotfiles">my dotfiles ↗</a>.</p>
+        <dl>{skills.map(([, name, tools]) => <div><dt>{name}</dt><dd>{tools}</dd></div>)}</dl>
+        <div class="social">{links.slice(3).map(link => <a href={link.href}>{link.label} ↗</a>)}</div>
+      </section>
+    </div>
   </main>
-  <footer class="container"><span>© {new Date().getFullYear()} Louis Huy Nguyen</span><div>{links.filter(l => l.icon !== 'mail').map(l => <a href={l.href} target="_blank" rel="noopener"><Icon name={l.icon} size={16}/>{l.label}</a>)}<a href="https://www.raycast.com/louishuyng" target="_blank" rel="noopener"><Icon name="bolt" size={16}/>Raycast</a></div></footer>
-  <script>
-    const desk = document.querySelector<HTMLDetailsElement>('.desk');
-    let returningToTop = false;
-    document.addEventListener('keyup', (event) => {
-      if (event.key === ' ') returningToTop = false;
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === ' ' && event.repeat && returningToTop) {
-        event.preventDefault();
-        return;
-      }
-      returningToTop = false;
-      if (!desk || event.key !== ' ' || event.defaultPrevented || event.isComposing ||
-          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const target = event.target;
-      const atBottom = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      if (target instanceof HTMLElement && (target.isContentEditable ||
-          target.closest('input, textarea, select, button, a, [role="button"], [role="textbox"]'))) return;
-      if (target instanceof Element && target.closest('summary') && !(atBottom && desk.contains(target))) return;
-
-      const bounds = desk.getBoundingClientRect();
-      if (!atBottom && (bounds.bottom <= 64 || bounds.top >= innerHeight) && scrollY > 1) return;
-      event.preventDefault();
-      if (event.repeat) return;
-      if (atBottom) {
-        returningToTop = true;
-        document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-      } else {
-        desk.open = !desk.open;
-      }
-    });
-
-    const collection = document.querySelector('.work-list');
-    const entries = Array.from(collection?.querySelectorAll('a') ?? []);
-    collection?.addEventListener('keydown', (event) => {
-      if (!(event instanceof KeyboardEvent) || !(event.target instanceof HTMLAnchorElement)) return;
-      if (event.metaKey || event.ctrlKey || event.altKey || !['j', 'k'].includes(event.key)) return;
-      const next = entries.indexOf(event.target) + (event.key === 'j' ? 1 : -1);
-      entries[next]?.focus();
-    });
-  </script>
+  <footer>
+    <span>Open to remote work worldwide or a move to Singapore.</span>
+    <a href={links[0].href}>huynguyennbk@gmail.com ↗</a>
+  </footer>
 </Layout>
+
+<script>
+  const motion = document.querySelector<HTMLButtonElement>('#motion')!;
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function toggleMotion(paused: boolean) {
+    document.documentElement.classList.toggle('playing', !paused);
+    motion.title = paused ? 'Play motion' : 'Pause motion';
+    motion.setAttribute('aria-label', motion.title);
+  }
+
+  toggleMotion(preference.matches);
+  motion.hidden = false;
+  motion.onclick = () => toggleMotion(document.documentElement.classList.contains('playing'));
+  preference.onchange = () => toggleMotion(preference.matches);
+
+  document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach(list => {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('button'));
+    const vertical = list.getAttribute('aria-orientation') === 'vertical';
+
+    function select(selected: number) {
+      tabs.forEach((tab, i) => {
+        const active = i === selected;
+        const panel = document.getElementById(tab.getAttribute('aria-controls')!)!;
+        tab.tabIndex = active ? 0 : -1;
+        tab.setAttribute('aria-selected', String(active));
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.hidden = !active;
+      });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.onclick = () => select(i);
+      tab.onkeydown = event => {
+        let target = i;
+        if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = tabs.length - 1;
+        else if (event.key === (vertical ? 'ArrowUp' : 'ArrowLeft')) target--;
+        else if (event.key === (vertical ? 'ArrowDown' : 'ArrowRight')) target++;
+        else return;
+        event.preventDefault();
+        target = (target + tabs.length) % tabs.length;
+        select(target);
+        tabs[target].focus();
+      };
+    });
+    select(0);
+    list.hidden = false;
+  });
+</script>
