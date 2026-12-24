@@ -91,6 +91,13 @@ export const skills = [
   ['shield', 'Security', 'SSO, Okta, SAML, OIDC, Scoped MCP Access'],
 ];
 
+export const results = [
+  { metric: 'Writes per service', source: 'RegASK, Redis write-behind', before: '10K rps', after: '100K rps', factor: 10, gain: 'more writes' },
+  { metric: 'Bank import per GB', source: 'PerxTech, ETL pipeline', before: '5 h', after: '15 min', factor: 20, gain: 'faster' },
+  { metric: 'Key page results', source: 'Sakani, query tuning', before: '3 s', after: '500 ms', factor: 6, gain: 'faster' },
+  { metric: 'Memory per service', source: 'RegASK, Go rewrite', before: '1.5 GB', after: '400–500 MB', factor: 3, gain: 'less memory' },
+];
+
 export const projects = [
   {
     name: 'RegASK',
@@ -101,6 +108,12 @@ export const projects = [
     contribution: 'I designed the workflow engine so interrupted research jobs can resume from the last completed step. I also rewrote memory-heavy services in Go, cutting memory use from 1.5 GB to 400–500 MB per service.',
     team: 'I led design and code reviews for 5–7 engineers.',
     trace: ['Research task', 'Save progress', 'Interruption', 'Resume'],
+    scene: 'climb',
+    hint: 'a climber saves at the ledge. then the storm hits.',
+    compare: {
+      before: { fail: 2, verdict: 'Interrupted. Starts over from step 1.' },
+      after: { verdict: 'Interrupted. Resumes after Save progress.' },
+    },
   },
   {
     name: 'PerxTech',
@@ -111,6 +124,12 @@ export const projects = [
     contribution: 'I rebuilt the import pipeline, cutting processing time from about five hours to 15 minutes per GB. I also built the API gateway that routes requests and controls access to services.',
     team: 'I led a cross-functional team of 5 engineers.',
     trace: ['Bank file', 'Extract', 'Transform', 'Load'],
+    scene: 'pipeline',
+    hint: 'a bank file runs through the machine.',
+    compare: {
+      before: { slow: 20, verdict: 'About 5 h per GB' },
+      after: { verdict: '15 min per GB' },
+    },
   },
   {
     name: 'Sakani',
@@ -121,6 +140,12 @@ export const projects = [
     contribution: 'I tuned database queries so key pages returned results in about 500 ms instead of three seconds. I also introduced gRPC for internal calls and documented how requests move between services.',
     team: 'I led the frontend team of 2–3 engineers.',
     trace: ['Page request', 'Query', 'Results'],
+    scene: 'search',
+    hint: 'a searchlight looks for matching homes.',
+    compare: {
+      before: { slow: 6, verdict: 'About 3 s per page' },
+      after: { verdict: 'About 500 ms per page' },
+    },
   },
   {
     name: 'Komi',
@@ -130,6 +155,8 @@ export const projects = [
     overview: 'KOMI helps creators reach their audience and work with brands. I worked on the mobile experience, where creators could talk to viewers live.',
     contribution: 'I built livestreams and video calls with WebRTC, developed the mobile app and backend services, and integrated Stripe for payments.',
     trace: ['Camera', 'WebRTC', 'Viewers'],
+    scene: 'broadcast',
+    hint: 'one camera, many viewers, live.',
   },
   {
     name: 'UOB Bank',
@@ -139,6 +166,8 @@ export const projects = [
     overview: 'At Aleph Labs, I worked on a platform that gave UOB product teams a common way to sign customers in and connect banking apps to backend services.',
     contribution: 'I implemented authentication APIs and built an SDK for connecting to microservices. Multiple product teams adopted the interface components I built instead of recreating them for each app.',
     trace: ['Banking app', 'Sign-in API', 'Access'],
+    scene: 'vault',
+    hint: 'one sign-in opens the vault.',
   },
   {
     name: 'ProductPine',
@@ -148,6 +177,12 @@ export const projects = [
     overview: 'Productpine is an online marketplace for home goods. Its operations team needed Shopify and the storefront to agree on orders, even when an update arrived twice.',
     contribution: 'I made the two-way sync safe to retry so duplicate notifications no longer created duplicate orders. I also built a service that detects and fixes mismatched records automatically.',
     trace: ['Two deliveries', 'Deduplicate', 'One order'],
+    scene: 'conveyor',
+    hint: 'the same order arrives twice.',
+    compare: {
+      before: { fail: 1, verdict: 'Two deliveries, two orders.' },
+      after: { verdict: 'Two deliveries, one order.' },
+    },
   },
 ];
 
