@@ -1,125 +1,137 @@
-#motion {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  width: 44px;
-  color: var(--muted);
-}
-#motion:hover { color: var(--accent); }
-:root:not(.playing) #motion path:first-child,
-:root.playing #motion path:last-child { display: none; }
+.filters { position: absolute; }
 
-.ink {
-  position: absolute;
-  inset: -65% -50%;
-  mask-image: radial-gradient(ellipse, black 28%, transparent 70%);
-  pointer-events: none;
-  opacity: .38;
-  filter: grayscale(1);
-}
-.ink::before, .ink::after {
+/* Ink: everything stamped shares the same displacement, like one print run. */
+.wordmark, .stamp, .tabline button::after { filter: url(#ink); }
+.wordmark { transform-origin: 0 50%; }
+.wordmark::after {
   content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/ink.webp') center / 100% 100%;
-  animation: swirl 19s linear infinite;
+  display: inline-block;
+  width: .42em;
+  height: .72em;
+  margin-left: .12em;
+  vertical-align: -.04em;
+  background: var(--accent);
 }
-.ink::after {
-  inset: 7% -24%;
-  opacity: .52;
-  animation: swirl 27s linear infinite reverse;
-}
-[data-theme="light"] .ink { opacity: .6; }
-@keyframes swirl {
-  from { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.28); }
-  to { transform: rotate(360deg) scale(1); }
-}
-.print img { animation: breathe 4.8s ease-in-out infinite; }
-@keyframes breathe {
-  50% { transform: rotate(-3deg) translateY(-4px); }
-}
-.sleep {
-  position: absolute;
-  left: 78%;
-  top: 12%;
-  color: var(--accent);
-  font: 24px "IBM Plex Mono", monospace;
-  opacity: 0;
-  animation: doze 4.8s ease-out infinite;
-  z-index: 1;
-}
-.sleep + .sleep { animation-delay: 1.35s; }
-@keyframes doze {
-  0% { transform: scale(.65); }
-  18%, 48% { opacity: 1; }
-  72%, 100% { transform: translate(32px, -48px) rotate(12deg); opacity: 0; }
-}
-
-ol {
-  --duration: calc(1.25s * var(--steps));
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
-  list-style: none;
-  margin: 24px 0;
-  background: var(--surface);
-  padding: 18px clamp(8px, 2vw, 20px);
-  font: 12px 'JetBrains Mono', monospace;
-}
-ol li {
-  position: relative;
-  padding: 20px 6px 0 0;
-  line-height: 1.35;
-  --delay: calc(var(--step) * var(--duration) / var(--steps));
-}
-ol li:first-child { color: var(--keyword); }
-ol li:last-child { color: var(--result); }
-ol li::before, ol li::after {
+.stamp { transform: rotate(var(--tilt, -.6deg)); }
+.stamp:nth-of-type(2n) { --tilt: .7deg; }
+.tabline [aria-selected="true"]::after, .tabline [aria-pressed="true"]::after {
   content: '';
   position: absolute;
   left: 0;
-}
-ol li::before {
-  top: 0;
-  width: 8px;
-  height: 8px;
-  background: var(--muted);
-  animation: checkpoint var(--duration) ease-out var(--delay) infinite;
-}
-ol li:not(:last-child)::after {
-  width: calc(100% - 16px);
-  top: 3px;
+  right: 0;
+  bottom: 8px;
   height: 2px;
-  left: 12px;
-  background: var(--line);
+  background: var(--accent);
 }
-ol li:not(:last-child) {
-  background: linear-gradient(var(--accent),var(--accent)) 12px 3px / 0 2px no-repeat;
-  animation: transmit var(--duration) linear var(--delay) infinite;
-}
-ol li:not(:last-child)::after { z-index: -1; }
-@keyframes checkpoint {
-  0%, 16% { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-  27%, 100% { background: var(--muted); box-shadow: none; }
-}
-@keyframes transmit {
-  0% { background-size: 0 2px; }
-  25%, 46% { background-size: calc(100% - 16px) 2px; }
-  54%, 100% { background-size: 0 2px; }
-}
-:root:not(.playing) :is(.ink, .print, ol) *,
-:root:not(.playing) .ink::before, :root:not(.playing) .ink::after,
-:root:not(.playing) ol li::before { animation-play-state: paused; }
+.copy[data-copied] { color: var(--on-accent); background: var(--accent); filter: url(#ink); }
 
-@media (max-width: 760px) {
-  .sleep { font-size: 18px; left: 69%; top: 22%; }
-  .ink { inset: -52% -68%; }
-  #motion { bottom: 22px; right: 2px; }
+.wordmark::after { animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+:root:not(.playing) .wordmark::after { animation-play-state: paused; }
+
+/* Grain. Noise lives in the alpha channel so the layer composites normally; mix-blend-mode would re-blend the whole page on scroll. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 4 0 0 0 -1.9'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>") 0 0 / 260px 260px;
+  opacity: .07;
 }
+[data-theme="light"] body::after { filter: invert(1); opacity: .09; }
+
+/* Flow timeline. States are set by the player script. */
+.flow ol {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.flow li {
+  position: relative;
+  padding: 24px 10px 0 0;
+  line-height: 1.35;
+  color: var(--muted);
+  transition: color .3s, opacity .3s;
+}
+.flow li::before, .flow li::after { content: ''; position: absolute; left: 0; }
+.flow li::before { top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.flow li:not(:last-child) {
+  background: linear-gradient(var(--line), var(--line)) 14px 4px / calc(100% - 18px) 2px no-repeat;
+}
+.flow li:not(:last-child)::after {
+  top: 4px;
+  left: 14px;
+  width: calc(100% - 18px);
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.flow li[data-state="active"] { color: var(--ink); }
+.flow li[data-state="active"]::before { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.flow li[data-state="active"]::after { transform: scaleX(1); transition: transform var(--step-ms) linear; }
+.flow li[data-state="done"] { color: var(--ink); }
+.flow li[data-state="done"]::before { background: var(--accent); filter: url(#ink); }
+.flow li[data-state="done"]::after { transform: scaleX(1); }
+.flow li[data-state="done"]:last-child::before { top: -3px; left: -3px; width: 16px; height: 16px; }
+.flow li[data-state="failed"] { color: var(--ink); }
+.flow li[data-state="failed"]::before {
+  content: '✕';
+  top: -6px;
+  left: -1px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 1;
+}
+.flow li[data-state="skipped"] { opacity: .45; text-decoration: line-through; }
+:root.playing .flow li:is([data-state="done"], [data-state="failed"])::before { animation: press .3s ease-out; }
+@keyframes press { from { transform: scale(1.8); opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keyed on .still, not :not(.playing): .playing is only set once the script runs, and the first frames must not wait for it. */
+  :root:not(.still) .wordmark { animation: stamp .8s cubic-bezier(.2, .7, .3, 1) both; }
+  :root:not(.still) .hero .stamp { animation: ink-in .5s ease-out both; animation-delay: calc(.55s + var(--i, 0) * .18s); }
+  .hero .stamp:nth-of-type(2) { --i: 1; }
+  .hero .stamp:nth-of-type(3) { --i: 2; }
+  :root.playing .verdict-stamp:not(:empty) { animation: ink-in .35s ease-out; }
+  :root.playing .copy[data-copied] { animation: ink-in .3s ease-out; }
+
+  @supports (animation-timeline: view()) {
+    :root:not(.still) .band > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    :root:not(.still) .bar {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 40%;
+    }
+  }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.06) rotate(-1.2deg); filter: url(#ink-wet); }
+  14% { opacity: 1; }
+  30% { filter: url(#ink-damp); }
+  55%, 100% { transform: none; filter: url(#ink); }
+}
+@keyframes ink-in {
+  0% { opacity: 0; transform: scale(1.25) rotate(var(--tilt, -.6deg)); filter: url(#ink-wet); }
+  40% { opacity: 1; filter: url(#ink-damp); }
+  100% { transform: rotate(var(--tilt, -.6deg)); filter: url(#ink); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+
 @media (max-width: 560px) {
-  #motion { top: 0; bottom: auto; }
-  .sleep { left: 64%; top: 32%; }
-  ol { font-size: 11px; }
-  ol li { overflow-wrap: anywhere; }
+  .flow ol { font-size: 11px; }
+  .flow li { overflow-wrap: anywhere; }
 }

@@ -16,7 +16,7 @@ const { title } = Astro.props;
   <meta property="og:image" content={new URL("/github-avatar.webp", Astro.site).href} />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="/favicon.svg?v=halftone" type="image/svg+xml" />
-  <meta id="theme-color" name="theme-color" content="#0d0d0d" />
+  <meta id="theme-color" name="theme-color" content="#0b0b0b" />
   <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-mono.woff2" crossorigin />
   <title>{title}</title>
   <style is:global>html, body { overflow-x: clip; }</style>
@@ -27,7 +27,7 @@ const { title } = Astro.props;
     function applyTheme() {
       const dark = theme !== 'light';
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.getElementById('theme-color')?.setAttribute('content', dark ? '#0d0d0d' : '#fafafa');
+      document.getElementById('theme-color')?.setAttribute('content', dark ? '#0b0b0b' : '#f6f5f1');
       document.getElementById('theme-toggle')?.setAttribute('aria-pressed', String(dark));
     }
     applyTheme();
