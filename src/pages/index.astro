@@ -136,6 +136,7 @@ const spreads = [[first], ...Array.from({ length: Math.ceil(rest.length / 2) }, 
       {stickers.map(sticker => <button class="keep" data-id={sticker.id} aria-label={`${sticker.name}, missing`}><Sticker id={sticker.id} /></button>)}
     </div>
   </aside>
+  <button class="sound needs-js" aria-label="Sound" aria-pressed="true"><Sticker id="sound-on" /><Sticker id="sound-off" /></button>
 </Layout>
 
 <script>

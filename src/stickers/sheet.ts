@@ -20,6 +20,7 @@ const LETTER = {
 };
 const letter = (l: keyof typeof LETTER, x: number) => `<path fill-rule="evenodd" fill="${INK}" stroke="none" transform="translate(${x} 0) skewX(-8)" d="${LETTER[l]}"/>`;
 
+const CABINET = '<path d="M8 6H54V82H8Z"/>';
 const drawings = [
   // RegASK: a flag planted where the climb was saved.
   drawn('regask', '#4A2FC4', '<path d="M8 80L31 38L42 52L50 40V12H78L71 22L78 32H56V44L80 80Z"/>',
@@ -57,6 +58,11 @@ const drawings = [
     `<path fill="${CREAM}" d="M6 20H80V72H6Z"/><path fill="#FF2E86" d="M6 20H80L43 52Z"/><path d="M6 72L32 44M80 72L54 44"/>`),
   drawn('medal', '#C2851A', '<path d="M18 4H40L44 14L48 4H70L57 36A24 24 0 1 1 31 36Z"/>',
     `<path fill="#21CFFA" d="M18 4H38L52 36L36 42Z"/><path fill="#FA233B" d="M70 4H50L36 36L52 42Z"/><circle fill="#FFD21F" cx="44" cy="58" r="23"/><path fill="${INK}" stroke="none" d="M44 43L48.500 53L59 54L51 61L53.500 72L44 66L34.500 72L37 61L29 54L39.500 53Z"/>`),
+  // The sound switch: a speaker at full blast, and the same one with its cones crossed out.
+  drawn('sound-on', '#B01246', `${CABINET}<path d="M66 8L88 4L79 28H90L62 62L69 38H58Z"/>`,
+    `<path fill="#FA233B" d="M8 6H54V82H8Z"/><circle fill="${INK}" cx="31" cy="22" r="8"/><circle fill="${INK}" cx="31" cy="55" r="17"/><circle fill="#FFD21F" cx="31" cy="55" r="8"/><path fill="#FFD21F" d="M66 8L88 4L79 28H90L62 62L69 38H58Z"/>`),
+  drawn('sound-off', '#2B2736', CABINET,
+    `<path fill="#8A8494" d="M8 6H54V82H8Z"/><circle fill="${INK}" cx="31" cy="22" r="8"/><circle fill="${INK}" cx="31" cy="55" r="17"/><path stroke="${CREAM}" stroke-width="5" d="M24 48L38 62M38 48L24 62"/>`),
 ];
 
 function spokes(r: number, w: number) {

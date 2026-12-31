@@ -15,6 +15,16 @@ try {
   const found = [...projects.map(project => project.sticker), ...packs.flat()];
   assert.deepEqual(found.toSorted(), stickers.map(sticker => sticker.id).toSorted());
   console.log(`Sticker checks passed: ${stickers.length} stickers, all drawn and all collectable.`);
+
+  globalThis.addEventListener ??= () => {}; // Node has no page to click
+  const { names, render } = await vite.ssrLoadModule('/src/scripts/sounds.ts');
+  for (const name of names) {
+    const sound = render(name);
+    const peak = 20 * Math.log10(sound.reduce((top, value) => Math.max(top, Math.abs(value)), 0));
+    assert.ok(peak > -21 && peak < -9, `${name} is as loud as its neighbours, not ${peak} dB`);
+    assert.ok(Math.abs(sound.at(-1)) < .001, `${name} ends without a click`);
+  }
+  console.log(`Sound checks passed: ${names.length} sounds.`);
 } finally {
   await vite.close();
 }

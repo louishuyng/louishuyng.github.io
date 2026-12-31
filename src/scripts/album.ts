@@ -1,4 +1,5 @@
 import { packs, stickers, type Sticker } from '../data/stickers';
+import { play, soundSwitch } from './sounds';
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -16,6 +17,10 @@ const keeps = new Map(all<HTMLButtonElement>('.keep').map(keep => [keep.dataset.
 const cells = new Map(all<HTMLButtonElement>('.cell').map(cell => [cell.dataset.id!, cell]));
 const collected = new Set<string>();
 let sheetReached = false;
+soundSwitch(one<HTMLButtonElement>('.sound'));
+
+// Semitones of a minor pentatonic, so stickers that land in a row climb a riff.
+const climb = (n: number) => [0, 3, 5, 7, 10][n % 5];
 
 const SLAP: Keyframe[] = [
   { transform: 'scale(1.9) rotate(18deg)', opacity: 0 },
@@ -25,6 +30,7 @@ const SLAP: Keyframe[] = [
 
 function collect(id: string) {
   if (collected.has(id)) return;
+  play('pop', { steps: climb(collected.size) });
   collected.add(id);
   const keep = keeps.get(id)!;
   keep.classList.add('got');
@@ -33,6 +39,7 @@ function collect(id: string) {
   one('.count b').textContent = String(collected.size);
   if (!still.matches) one('.sticker', keep).animate([{ transform: 'scale(1.7) rotate(12deg)' }, { transform: 'scale(.9)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
   if (collected.size === stickers.length) {
+    play('encore', { delay: 350 });
     rest.textContent = 'You have them all';
     if (sheetReached) setTimeout(() => sheet.classList.add('shine'), 500);
   }
@@ -81,7 +88,9 @@ async function ripPack() {
   ripping = true;
   const ids = packs[opened++];
   if (!still.matches) {
+    play('crinkle');
     await pack.animate([{ transform: 'rotate(5deg)' }, { transform: 'rotate(1deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(5deg)' }], 220).finished;
+    play('tear');
     await upper.animate([
       { transform: 'none' },
       { transform: 'translate(60px, -46px) rotate(17deg)', offset: .4 },
@@ -99,6 +108,7 @@ async function ripPack() {
   fan.append(...cards);
   const gap = Math.min(130, (fan.clientWidth - cards[0].offsetWidth) / (cards.length - 1));
   for (const [i, card] of cards.entries()) {
+    play('flick', { steps: climb(i) });
     const offset = i - (ids.length - 1) / 2;
     card.style.transform = `translate(${offset * gap}px, ${(narrow ? -150 : -215) + Math.abs(offset) * 26}px) rotate(${offset * 9}deg)`;
     if (!still.matches) card.animate([{ transform: 'translate(0, 20px) scale(.7)' }, { transform: card.style.transform }], { duration: 380, easing: 'cubic-bezier(.2,1.3,.4,1)' });
@@ -119,7 +129,10 @@ async function ripPack() {
     upper.style.visibility = '';
     left.textContent = `${remaining} pack${remaining > 1 ? 's' : ''} left`;
     rip.textContent = 'Rip another';
-    if (!still.matches) pack.animate([{ transform: 'translateY(-560px) rotate(-12deg)' }, { transform: 'rotate(5deg)' }], { duration: 420, easing: 'cubic-bezier(.2,1.1,.4,1)' });
+    if (!still.matches) {
+      play('thud', { delay: 210 }); // when the easing curve brings the pack to rest
+      pack.animate([{ transform: 'translateY(-560px) rotate(-12deg)' }, { transform: 'rotate(5deg)' }], { duration: 420, easing: 'cubic-bezier(.2,1.1,.4,1)' });
+    }
   } else allOpen();
   ripping = false;
 }
@@ -129,7 +142,12 @@ rip.onclick = pack.onclick = ripPack;
 let queue = Promise.resolve();
 async function stick(slot: HTMLElement) {
   const id = slot.dataset.id!, sticker = one<SVGElement>('.real', slot);
+  if (id === 'muoi' && !still.matches) {
+    play('whine');
+    await wait(470);
+  }
   slot.classList.add('stuck');
+  play('slap', { delay: still.matches ? 0 : 286 }); // when the easing curve reaches the .7 keyframe
   if (!still.matches) {
     const turn = getComputedStyle(slot).getPropertyValue('--turn');
     await sticker.animate([
@@ -151,8 +169,11 @@ all('.slot').forEach(slot => slots.observe(slot));
 // The tray empties into the sheet at the end of the page, then steps aside while the sheet is in view.
 async function fillSheet() {
   sheetReached = true;
-  for (const id of [...collected]) {
-    fly(id, keeps.get(id)!.getBoundingClientRect(), one('.sticker', cells.get(id)!).getBoundingClientRect(), 460).then(() => cells.get(id)!.classList.add('got'));
+  for (const [i, id] of [...collected].entries()) {
+    fly(id, keeps.get(id)!.getBoundingClientRect(), one('.sticker', cells.get(id)!).getBoundingClientRect(), 460).then(() => {
+      cells.get(id)!.classList.add('got');
+      play('flick', { steps: climb(i) });
+    });
     await wait(55);
   }
   if (collected.size === stickers.length) setTimeout(() => sheet.classList.add('shine'), 500);
@@ -177,6 +198,7 @@ rest.onclick = async () => {
 };
 cells.forEach((cell, id) => cell.onclick = () => {
   const { name, line } = byId.get(id)!;
+  play(collected.has(id) ? 'open' : 'missing');
   one('#told').textContent = collected.has(id) ? `${name}. ${line}` : missing(id).line;
 });
 
@@ -186,6 +208,7 @@ function missing(id: string): Pick<Sticker, 'name' | 'line' | 'href' | 'action'>
   return { name: 'Missing', line: 'Still in a pack.', href: '#packs', action: 'Go to the packs' };
 }
 function show(id: string) {
+  play(collected.has(id) ? 'open' : 'missing');
   const { name, line, href, action } = collected.has(id) ? byId.get(id)! : missing(id);
   const link = one<HTMLAnchorElement>('a', tell);
   one('b', tell).textContent = name;
@@ -214,6 +237,7 @@ row.onpointermove = event => {
 row.onpointerleave = () => keeps.forEach(keep => keep.style.transform = '');
 
 function drag(sticker: HTMLElement, start: PointerEvent, dx: number, dy: number) {
+  play('peel');
   const move = (event: PointerEvent) => {
     sticker.style.left = `${event.pageX - dx}px`;
     sticker.style.top = `${event.pageY - dy}px`;
@@ -223,7 +247,11 @@ function drag(sticker: HTMLElement, start: PointerEvent, dx: number, dy: number)
   sticker.onpointercancel = () => sticker.onpointermove = null;
   sticker.onpointerup = event => {
     sticker.onpointermove = null;
-    if (!tray.classList.contains('away') && event.clientY > tray.getBoundingClientRect().top) return sticker.remove();
+    if (!tray.classList.contains('away') && event.clientY > tray.getBoundingClientRect().top) {
+      play('shut');
+      return sticker.remove();
+    }
+    play('slap', { delay: still.matches ? 0 : 70 });
     if (!still.matches) sticker.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(.93) rotate(-7deg)' }, { transform: 'rotate(-5deg)' }], 200);
   };
   move(start);
@@ -268,6 +296,7 @@ all<HTMLAnchorElement>('[data-copy]').forEach(link => {
       return;
     }
     link.textContent = 'Copied';
+    play('pop');
     setTimeout(() => link.textContent = label, 1800);
   };
 });

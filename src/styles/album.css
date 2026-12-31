@@ -11,7 +11,7 @@
   --out: cubic-bezier(.2, .8, .2, 1); --slap: cubic-bezier(.3, 1.6, .5, 1);
   --focus: #6624d9;
   --dots: radial-gradient(circle, var(--dot) 1.3px, transparent 1.8px) 0 0 / 7px 7px;
-  --tray: 74px;
+  --tray: 74px; --edge-gap: max(20px, 50% - 620px);
 }
 *, ::before, ::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -128,7 +128,7 @@ details li::before { content: ''; position: absolute; left: 0; top: .5em; width:
 #told { min-height: 3em; margin-top: 26px; font-size: 19px; }
 
 /* The tray */
-.tray { --focus: var(--cyan); position: fixed; z-index: 20; inset: auto 0 0; display: flex; align-items: center; gap: 18px; height: calc(var(--tray) + env(safe-area-inset-bottom)); padding: 0 max(20px, 50% - 620px) env(safe-area-inset-bottom); background: var(--ink); color: var(--cream); transition: transform .3s var(--out), visibility 0s; }
+.tray { --focus: var(--cyan); position: fixed; z-index: 20; inset: auto 0 0; display: flex; align-items: center; gap: 18px; height: calc(var(--tray) + env(safe-area-inset-bottom)); padding: 0 calc(var(--edge-gap) + 66px) env(safe-area-inset-bottom) var(--edge-gap); background: var(--ink); color: var(--cream); transition: transform .3s var(--out), visibility 0s; }
 .tray.away { transform: translateY(130%); visibility: hidden; transition-delay: 0s, .3s; }
 .count { flex: none; width: 88px; white-space: nowrap; font: 14px var(--mono); }
 .count b { font: 780 24px/1 var(--sans); }
@@ -140,6 +140,10 @@ details li::before { content: ''; position: absolute; left: 0; top: .5em; width:
 .tell b { font-size: 19px; }
 .tell p { font-size: 15px; line-height: 1.4; }
 .tell a { display: inline-block; padding-block: 6px; font-size: 15px; font-weight: 680; }
+.sound { --focus: var(--cyan); position: fixed; z-index: 21; right: var(--edge-gap); bottom: calc(env(safe-area-inset-bottom) + 10px); width: 52px; height: 54px; transition: transform .2s var(--slap); }
+.sound:hover { transform: rotate(-6deg) scale(1.1); }
+.sound:active { transform: scale(.92); }
+.sound[aria-pressed=true] .sticker + .sticker, .sound[aria-pressed=false] .sticker:first-child { display: none; }
 .flying { position: fixed; z-index: 30; left: 0; top: 0; pointer-events: none; }
 .placed { position: absolute; z-index: 10; width: 130px; height: 130px; transform: rotate(-5deg); filter: drop-shadow(3px 5px 0 var(--shade)); cursor: grab; touch-action: none; }
 
@@ -153,7 +157,7 @@ details li::before { content: ''; position: absolute; left: 0; top: .5em; width:
   .pack { pointer-events: none; }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1180px) {
   .count { width: 82px; }
   .slots { justify-content: start; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .keep { flex: 0 0 48px; }
