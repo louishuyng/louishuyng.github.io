@@ -90,16 +90,17 @@ async function ripPack() {
   }
   upper.style.visibility = 'hidden';
 
-  const narrow = innerWidth <= 860, gap = Math.min(130, (innerWidth - 104) / 4.3);
+  const narrow = innerWidth <= 860;
   const cards = ids.map(id => {
     const card = document.createElement('span');
     card.innerHTML = art(id);
     return card;
   });
+  fan.append(...cards);
+  const gap = Math.min(130, (fan.clientWidth - cards[0].offsetWidth) / (cards.length - 1));
   for (const [i, card] of cards.entries()) {
     const offset = i - (ids.length - 1) / 2;
     card.style.transform = `translate(${offset * gap}px, ${(narrow ? -150 : -215) + Math.abs(offset) * 26}px) rotate(${offset * 9}deg)`;
-    fan.append(card);
     if (!still.matches) card.animate([{ transform: 'translate(0, 20px) scale(.7)' }, { transform: card.style.transform }], { duration: 380, easing: 'cubic-bezier(.2,1.3,.4,1)' });
     await wait(130);
   }
